@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/etrnya/Stage2Film/schemas/job.schema.json",
+  "title": "Stage2Film RenderJob v1.0",
+  "description": "Unified job contract strictly decoupling four tracks: JobStatus, ApprovalStatus, CloudRuntimeState, and ArtifactState.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "job_id",
+    "idempotency_key",
+    "job_type",
+    "input_bundle_hash",
+    "status",
+    "approval_status",
+    "runtime_state",
+    "artifact_state",
+    "created_at",
+    "updated_at",
+    "cancel_requested",
+    "retry_count",
+    "error_code",
+    "provision_request_id",
+    "runtime_id",
+    "output_bundle_hash"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "job_id": { "type": "string", "pattern": "^job_[a-z0-9-_]{8,60}$" },
+    "idempotency_key": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "job_type": { "type": "string", "enum": ["STAGE", "RENDER_LOCAL", "RENDER_CLOUD"] },
+    "input_bundle_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "status": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "STAGING",
+        "STAGED",
+        "AWAITING_APPROVAL",
+        "RENDERING_LOCAL",
+        "RENDERING_CLOUD",
+        "CANCELLING",
+        "RECOVERY_REQUIRED",
+        "SUCCEEDED",
+        "CANCELLED",
+        "FAILED"
+      ]
+    },
+    "approval_status": {
+      "type": "string",
+      "enum": ["NOT_REQUIRED", "PENDING", "APPROVED", "EXPIRED", "REJECTED"]
+    },
+    "runtime_state": {
+      "type": ["string", "null"],
+      "enum": [
+        null,
+        "NOT_CREATED",
+        "PROVISION_FAILED_NO_RUNTIME",
+        "ALLOCATING",
+        "RUNNING",
+        "CLEANUP_PENDING",
+        "UNKNOWN",
+        "STOPPED",
+        "STOP_FAILED"
+      ]
+    },
+    "artifact_state": {
+      "type": "string",
+      "enum": ["NONE", "STAGING_TMP", "VERIFIED", "CORRUPTED"]
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "cancel_requested": { "type": "boolean" },
+    "retry_count": { "type": "integer", "minimum": 0, "maximum": 10 },
+    "error_code": { "type": ["string", "null"] },
+    "provision_request_id": {
+      "type": ["string", "null"],
+      "pattern": "^prov_[a-z0-9-_]{8,60}$"
+    },
+    "runtime_id": { "type": ["string", "null"] },
+    "output_bundle_hash": {
+      "type": ["string", "null"],
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

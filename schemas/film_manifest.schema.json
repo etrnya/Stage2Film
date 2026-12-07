@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/etrnya/Stage2Film/schemas/film_manifest.schema.json",
+  "title": "Stage2Film FilmManifest v1.0",
+  "description": "Immutable manifest for a FilmBundle. Must include exactly one FINAL_VIDEO in MVP and auditable CleanupEvidence when STOPPED.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest_schema_version",
+    "hash_algorithm",
+    "bundle_id",
+    "job_id",
+    "source_stage_bundle_id",
+    "source_stage_manifest_hash",
+    "created_at",
+    "generation",
+    "runtime",
+    "files"
+  ],
+  "properties": {
+    "manifest_schema_version": { "type": "string", "const": "1.0" },
+    "hash_algorithm": { "type": "string", "const": "SHA-256" },
+    "bundle_id": { "type": "string", "pattern": "^film_[a-z0-9-_]{8,64}$" },
+    "job_id": { "type": "string", "minLength": 8, "maxLength": 64 },
+    "source_stage_bundle_id": { "type": "string", "pattern": "^stage_[a-z0-9-_]{8,64}$" },
+    "source_stage_manifest_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "generation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "model_id",
+        "model_revision",
+        "workflow_sha256",
+        "positive_prompt",
+        "negative_prompt",
+        "seed",
+        "control_strength",
+        "sampling_params",
+        "generation_seconds",
+        "gpu_profile"
+      ],
+      "properties": {
+        "profile_id": { "type": "string" },
+        "model_id": { "type": "string" },
+        "model_revision": { "type": "string" },
+        "workflow_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "positive_prompt": { "type": "string" },
+        "negative_prompt": { "type": "string" },
+        "seed": { "type": "integer", "minimum": 0 },
+        "control_strength": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "sampling_params": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Exact effective sampling parameters submitted to the workflow (unsupported params must never be silently ignored).",
+          "required": ["steps", "sampler_name", "scheduler", "cfg", "denoise"],
+          "properties": {
+            "steps": { "type": "integer", "minimum": 1, "maximum": 150 },
+            "sampler_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "scheduler": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "cfg": { "type": "number", "minimum": 0.0, "maximum": 30.0 },
+            "denoise": { "type": "number", "exclusiveMinimum": 0.0, "maximum": 1.0 }
+          }
+        },
+        "generation_seconds": { "type": "number", "minimum": 0 },
+        "gpu_profile": {
+          "type": "string",
+          "enum": ["LOCAL_DRAFT", "COLAB_L4", "COLAB_A100_40GB", "COLAB_A100_80GB"]
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "render_target",
+        "provision_request_id",
+        "runtime_id",
+        "gpu_name",
+        "started_at",
+        "finished_at",
+        "estimated_cu",
+        "max_authorized_cu",
+        "actual_cu",
+        "actual_cu_attribution",
+        "cleanup_state",
+        "cleanup_evidence"
+      ],
+      "properties": {
+        "render_target": {
+          "type": "string",
+          "enum": ["LOCAL_DRAFT", "COLAB_L4", "COLAB_A100_40GB", "COLAB_A100_80GB"]
+        },
+        "provision_request_id": { "type": ["string", "null"] },
+        "runtime_id": { "type": ["string", "null"] },
+        "gpu_name": { "type": "string" },
+        "started_at": { "type": "string", "format": "date-time" },
+        "finished_at": { "type": "string", "format": "date-time" },
+        "estimated_cu": { "type": ["number", "null"], "minimum": 0 },
+        "max_authorized_cu": { "type": ["number", "null"], "minimum": 0 },
+        "actual_cu": { "type": ["number", "null"], "minimum": 0 },
+        "actual_cu_attribution": {
+          "type": "string",
+          "enum": ["LOCAL_NA", "JOB_SCOPED", "ACCOUNT_DELTA_SINGLE_CONCURRENCY", "UNAVAILABLE"]
+        },
+        "cleanup_state": {
+          "type": "string",
+          "enum": ["LOCAL_NA", "NOT_CREATED", "PROVISION_FAILED_NO_RUNTIME", "STOPPED", "CLEANUP_PENDING", "STOP_FAILED", "UNKNOWN"]
+        },
+        "cleanup_evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "cleanup_verified_at",
+            "cleanup_evidence_source",
+            "cleanup_evidence_id",
+            "cleanup_verification_result",
+            "last_observed_runtime_state"
+          ],
+          "properties": {
+            "cleanup_verified_at": { "type": ["string", "null"], "format": "date-time" },
+            "cleanup_evidence_source": {
+              "type": "string",
+              "enum": ["LOCAL_NA", "COLAB_STATUS_API", "COLAB_SESSIONS_API", "NONE"]
+            },
+            "cleanup_evidence_id": { "type": ["string", "null"], "minLength": 1, "maxLength": 128 },
+            "cleanup_verification_result": {
+              "type": "string",
+              "enum": ["LOCAL_NA", "NOT_APPLICABLE", "VERIFIED", "UNVERIFIED"]
+            },
+            "last_observed_runtime_state": { "type": "string", "minLength": 1, "maxLength": 64 }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "render_target": { "const": "LOCAL_DRAFT" } } },
+          "then": {
+            "properties": {
+              "estimated_cu": { "type": "null" },
+              "max_authorized_cu": { "type": "null" },
+              "actual_cu": { "type": "null" },
+              "actual_cu_attribution": { "const": "LOCAL_NA" },
+              "cleanup_state": { "const": "LOCAL_NA" },
+              "cleanup_evidence": {
+                "properties": {
+                  "cleanup_evidence_source": { "const": "LOCAL_NA" },
+                  "cleanup_verification_result": { "const": "LOCAL_NA" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "cleanup_state": { "enum": ["NOT_CREATED", "PROVISION_FAILED_NO_RUNTIME"] } } },
+          "then": {
+            "properties": {
+              "cleanup_evidence": {
+                "properties": {
+                  "cleanup_verification_result": { "const": "NOT_APPLICABLE" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "cleanup_state": { "const": "STOPPED" } } },
+          "then": {
+            "properties": {
+              "cleanup_evidence": {
+                "properties": {
+                  "cleanup_verified_at": { "type": "string", "format": "date-time" },
+                  "cleanup_evidence_source": { "enum": ["COLAB_STATUS_API", "COLAB_SESSIONS_API"] },
+                  "cleanup_evidence_id": { "type": "string", "minLength": 1 },
+                  "cleanup_verification_result": { "const": "VERIFIED" }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Payload files only; strictly excludes manifest.json and checksums.sha256 at any nesting level. MVP requires exactly one FINAL_VIDEO (.mp4, single H.264/HEVC yuv420p video track, CFR only, no audio/subtitle/data/attachment tracks, verified by ffprobe + magic bytes).",
+      "contains": {
+        "type": "object",
+        "properties": {
+          "role": { "const": "FINAL_VIDEO" }
+        },
+        "required": ["role"]
+      },
+      "minContains": 1,
+      "maxContains": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rel_path", "role", "mime_type", "sha256", "size_bytes"],
+        "properties": {
+          "rel_path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 260,
+            "pattern": "^(?!/)(?!\\./)(?!.*\\\\)(?!.*\\.\\.)(?!.*\\s)(?!.*(?:^|/)(?:manifest\\.json|checksums\\.sha256)$)[^\\x00-\\x1f]+$"
+          },
+          "role": { "type": "string", "enum": ["FINAL_VIDEO", "GENERATION_METADATA", "RUNTIME_METADATA"] },
+          "mime_type": { "type": "string", "minLength": 3, "maxLength": 64 },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "size_bytes": { "type": "integer", "minimum": 1 }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "role": { "const": "FINAL_VIDEO" } } },
+            "then": {
+              "properties": {
+                "rel_path": { "pattern": "^(?!/)(?!\\./)(?!.*\\\\)(?!.*\\.\\.)(?!.*\\s)[^\\x00-\\x1f]+\\.mp4$" },
+                "mime_type": { "const": "video/mp4" }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

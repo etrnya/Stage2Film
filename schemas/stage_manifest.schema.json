@@ -1,0 +1,248 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/etrnya/Stage2Film/schemas/stage_manifest.schema.json",
+  "title": "Stage2Film StageManifest v1.0",
+  "description": "Immutable manifest for a StageBundle. Payload files strictly exclude stage_manifest.json itself.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest_schema_version",
+    "hash_algorithm",
+    "bundle_id",
+    "project_id",
+    "shot_id",
+    "shot_spec_sha256",
+    "created_at",
+    "blender_version",
+    "builder_version",
+    "coordinate_system",
+    "unit_system",
+    "fps",
+    "frame_start",
+    "frame_end",
+    "frame_count",
+    "duration_seconds",
+    "resolution",
+    "depth_encoding",
+    "required_passes",
+    "optional_passes",
+    "asset_hashes",
+    "files"
+  ],
+  "properties": {
+    "manifest_schema_version": { "type": "string", "const": "1.0" },
+    "hash_algorithm": { "type": "string", "const": "SHA-256" },
+    "bundle_id": { "type": "string", "pattern": "^stage_[a-z0-9-_]{8,64}$" },
+    "project_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "shot_id": { "type": "string", "minLength": 1, "maxLength": 48 },
+    "shot_spec_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "blender_version": { "type": "string", "minLength": 3, "maxLength": 32 },
+    "builder_version": { "type": "string", "minLength": 3, "maxLength": 32 },
+    "coordinate_system": { "type": "string", "const": "Z_UP" },
+    "unit_system": { "type": "string", "const": "METERS" },
+    "fps": { "type": "integer", "enum": [16, 24, 25, 30] },
+    "frame_start": { "type": "integer", "const": 1 },
+    "frame_end": { "type": "integer", "minimum": 16, "maximum": 240 },
+    "frame_count": { "type": "integer", "minimum": 16, "maximum": 240 },
+    "duration_seconds": { "type": "number", "exclusiveMinimum": 0 },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resolution_profile", "width", "height"],
+      "properties": {
+        "resolution_profile": { "type": "string", "enum": ["480P_16_9", "SQUARE_640", "720P_16_9", "1080P_16_9", "CUSTOM"] },
+        "width": { "type": "integer", "minimum": 256, "maximum": 1920 },
+        "height": { "type": "integer", "minimum": 256, "maximum": 1080 }
+      }
+    },
+    "depth_encoding": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "MVP locks single coherent depth semantics (CAMERA_Z_DEPTH + CAMERA_SPACE + METERS) and disjoint background/foreground code ranges.",
+      "required": [
+        "raw_format",
+        "depth_semantics",
+        "camera_forward_axis",
+        "depth_unit",
+        "coordinate_space",
+        "exr_channel",
+        "exr_compression",
+        "depth_near_m",
+        "depth_far_m",
+        "foreground_mask_applied",
+        "background_policy",
+        "exr_background_value",
+        "background_code",
+        "foreground_code_min",
+        "foreground_code_max",
+        "invalid_depth_policy",
+        "empty_foreground_policy",
+        "zero_depth_range_policy",
+        "normalization_method",
+        "normalization_scope",
+        "raw_depth_min_m",
+        "raw_depth_max_m",
+        "inverse_depth_min",
+        "inverse_depth_max",
+        "control_video_encoding"
+      ],
+      "properties": {
+        "raw_format": { "type": "string", "const": "OPENEXR_FLOAT32" },
+        "depth_semantics": { "type": "string", "const": "CAMERA_Z_DEPTH" },
+        "camera_forward_axis": {
+          "type": "string",
+          "const": "MINUS_Z_TO_POSITIVE_METERS",
+          "description": "Blender camera looks along -Z; Stage2Film converts camera-forward distance to positive meters (z = -z_cam > 0)."
+        },
+        "depth_unit": { "type": "string", "const": "METERS" },
+        "coordinate_space": { "type": "string", "const": "CAMERA_SPACE" },
+        "exr_channel": { "type": "string", "const": "V_SINGLE_CHANNEL_Z" },
+        "exr_compression": { "type": "string", "enum": ["ZIP", "PIZ", "NONE"] },
+        "depth_near_m": { "type": "number", "exclusiveMinimum": 0 },
+        "depth_far_m": { "type": "number", "exclusiveMinimum": 0 },
+        "foreground_mask_applied": { "type": "boolean", "const": true },
+        "background_policy": { "type": "string", "const": "SET_ZERO_CODE" },
+        "exr_background_value": { "type": "string", "enum": ["INF", "FAR_CLIP"] },
+        "background_code": { "type": "integer", "const": 0 },
+        "foreground_code_min": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 4096,
+          "description": "Reserved guard band above background_code=0 (e.g., 16 for 8-bit) so farthest foreground never collides with background."
+        },
+        "foreground_code_max": {
+          "type": "integer",
+          "enum": [255, 65535]
+        },
+        "invalid_depth_policy": { "type": "string", "const": "FAIL_CLOSED" },
+        "empty_foreground_policy": { "type": "string", "const": "FAIL_CLOSED" },
+        "zero_depth_range_policy": { "type": "string", "const": "FAIL_CLOSED" },
+        "normalization_method": { "type": "string", "const": "INVERSE_DEPTH_MINMAX_PER_SHOT" },
+        "normalization_scope": { "type": "string", "const": "FOREGROUND_VALID_PIXELS_PER_SHOT" },
+        "raw_depth_min_m": { "type": "number", "exclusiveMinimum": 0 },
+        "raw_depth_max_m": { "type": "number", "exclusiveMinimum": 0 },
+        "inverse_depth_min": { "type": "number", "exclusiveMinimum": 0 },
+        "inverse_depth_max": { "type": "number", "exclusiveMinimum": 0 },
+        "control_video_encoding": {
+          "oneOf": [
+            {
+              "title": "Lossless FFV1 Profile",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "video_codec",
+                "encoder_version",
+                "pixel_format",
+                "bit_depth",
+                "is_lossless",
+                "color_range",
+                "color_primaries",
+                "color_transfer",
+                "colorspace_matrix",
+                "pixel_value_mapping",
+                "max_decode_abs_error"
+              ],
+              "properties": {
+                "video_codec": { "type": "string", "const": "ffv1" },
+                "encoder_version": { "type": "string", "minLength": 1, "maxLength": 64 },
+                "pixel_format": { "type": "string", "enum": ["gray", "gray16le"] },
+                "bit_depth": { "type": "integer", "enum": [8, 16] },
+                "is_lossless": { "type": "boolean", "const": true },
+                "color_range": { "type": "string", "const": "FULL" },
+                "color_primaries": { "type": "string", "enum": ["bt709", "unspecified"] },
+                "color_transfer": { "type": "string", "enum": ["linear", "unspecified"] },
+                "colorspace_matrix": { "type": "string", "enum": ["bt709", "unspecified"] },
+                "pixel_value_mapping": { "type": "string", "const": "BG_0_FG_GUARD_BAND_LINEAR" },
+                "max_decode_abs_error": { "type": "number", "const": 0 }
+              }
+            },
+            {
+              "title": "High-Quality H.264 Profile",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "video_codec",
+                "encoder_version",
+                "pixel_format",
+                "bit_depth",
+                "crf",
+                "is_lossless",
+                "color_range",
+                "color_primaries",
+                "color_transfer",
+                "colorspace_matrix",
+                "pixel_value_mapping",
+                "max_decode_abs_error"
+              ],
+              "properties": {
+                "video_codec": { "type": "string", "const": "libx264" },
+                "encoder_version": { "type": "string", "minLength": 1, "maxLength": 64 },
+                "pixel_format": { "type": "string", "enum": ["gray", "yuv420p"] },
+                "bit_depth": { "type": "integer", "const": 8 },
+                "crf": { "type": "integer", "minimum": 0, "maximum": 18 },
+                "is_lossless": { "type": "boolean" },
+                "color_range": { "type": "string", "enum": ["FULL", "LIMITED"] },
+                "color_primaries": { "type": "string", "enum": ["bt709", "unspecified"] },
+                "color_transfer": { "type": "string", "enum": ["bt709", "linear", "unspecified"] },
+                "colorspace_matrix": { "type": "string", "enum": ["bt709", "unspecified"] },
+                "pixel_value_mapping": { "type": "string", "const": "BG_0_FG_GUARD_BAND_LINEAR" },
+                "max_decode_abs_error": { "type": "number", "minimum": 0, "maximum": 4 }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "required_passes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "enum": ["CLAY_PREVIEW", "DEPTH_EXR", "DEPTH_CONTROL", "DEPTH_PREVIEW"] }
+    },
+    "optional_passes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "enum": ["CLAY_FRAMES", "LINEART", "NORMAL", "FOREGROUND_MASK"] }
+    },
+    "asset_hashes": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Payload files only; strictly excludes stage_manifest.json at any nesting level. Application additionally enforces canonical path uniqueness.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rel_path", "role", "mime_type", "sha256", "size_bytes"],
+        "properties": {
+          "rel_path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 260,
+            "pattern": "^(?!/)(?!\\./)(?!.*\\\\)(?!.*\\.\\.)(?!.*\\s)(?!.*(?:^|/)stage_manifest\\.json$)[^\\x00-\\x1f]+$"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "CLAY_FRAME",
+              "CLAY_PREVIEW",
+              "DEPTH_EXR_FRAME",
+              "DEPTH_CONTROL_VIDEO",
+              "DEPTH_PREVIEW",
+              "FOREGROUND_MASK_VIDEO",
+              "LINEART_VIDEO",
+              "NORMAL_VIDEO",
+              "SHOT_SPEC_SNAPSHOT"
+            ]
+          },
+          "mime_type": { "type": "string", "minLength": 3, "maxLength": 64 },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "size_bytes": { "type": "integer", "minimum": 1 }
+        }
+      }
+    }
+  }
+}

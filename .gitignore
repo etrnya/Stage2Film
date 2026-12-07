@@ -1,0 +1,57 @@
+# Credentials, secrets, and local tokens (Zero-Leak Invariant)
+.env
+.env.*
+!.env.example
+*secret*
+*token*.json
+*key*.json
+*.pem
+*.key
+
+# Runtime state, audit logs, and temporary staging bundles
+state/
+audit/
+*.tmp/
+outputs/
+bundles/
+artifacts/
+
+# Large media, 3D models, and AI weights (never commit to Git)
+*.exr
+*.mp4
+*.mkv
+*.mov
+*.avi
+*.glb
+*.gltf
+*.blend
+*.blend1
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.gguf
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/etrnya/Stage2Film/schemas/approval.schema.json",
+  "title": "Stage2Film Cloud ApprovalToken v1.0",
+  "description": "One-time human-issued approval token. Step 1: Reject any non-NFC Unicode input before signing. Step 2: Serialize all fields except hmac_sha256 using RFC 8785 (JCS) and compute HMAC-SHA256. Application additionally enforces max_authorized_cu >= estimated_cu, expires_at > issued_at (strict RFC 3339), and atomic Nonce consumption.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "unicode_policy",
+    "canonicalization_scheme",
+    "signature_scope",
+    "job_hash_algorithm",
+    "job_hash_contract_version",
+    "token_id",
+    "job_hash",
+    "gpu_profile",
+    "estimated_cu",
+    "max_authorized_cu",
+    "enforcement_mode",
+    "overshoot_risk",
+    "issued_by_channel",
+    "issued_at",
+    "expires_at",
+    "nonce",
+    "hmac_sha256"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "unicode_policy": {
+      "type": "string",
+      "const": "REJECT_NON_NFC_BEFORE_JCS",
+      "description": "Explicitly separated from RFC 8785 JCS (JCS does not perform Unicode NFC normalization)."
+    },
+    "canonicalization_scheme": { "type": "string", "const": "RFC_8785_JCS" },
+    "signature_scope": { "type": "string", "const": "ALL_FIELDS_EXCEPT_HMAC_SHA256" },
+    "job_hash_algorithm": { "type": "string", "const": "SHA-256" },
+    "job_hash_contract_version": { "type": "integer", "const": 1 },
+    "token_id": { "type": "string", "pattern": "^appr_[a-z0-9-_]{8,60}$" },
+    "job_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 of RFC 8785 JCS object: {contract_version: 1, stage_manifest_hash, model_artifacts (unique entries sorted by (role, model_id, revision, sha256); [] when none), workflow_artifact_sha256, generation_spec, render_resolution_and_timing, sampling_params, gpu_profile, max_authorized_cu}."
+    },
+    "gpu_profile": {
+      "type": "string",
+      "enum": ["COLAB_L4", "COLAB_A100_40GB", "COLAB_A100_80GB"]
+    },
+    "estimated_cu": { "type": "number", "exclusiveMinimum": 0, "maximum": 100.0 },
+    "max_authorized_cu": { "type": "number", "exclusiveMinimum": 0, "maximum": 100.0 },
+    "enforcement_mode": {
+      "type": "string",
+      "enum": ["PRE_CHECK_AND_TIMEOUT_GUARD", "POLL_USAGE_AND_ABORT"]
+    },
+    "overshoot_risk": {
+      "type": "string",
+      "const": "TELEMETRY_DELAY_POSSIBLE_NO_HARD_BILLING_GUARANTEE"
+    },
+    "issued_by_channel": {
+      "type": "string",
+      "enum": ["LOCAL_CLI", "LOCAL_WEB_UI"]
+    },
+    "issued_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "nonce": { "type": "string", "pattern": "^[a-f0-9]{32,64}$" },
+    "hmac_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+  }
+}
