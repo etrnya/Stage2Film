@@ -1,7 +1,7 @@
 # 🛡️ Stage2Film 專案專規與工程防坑指南 (Project-Level AGENTS.md)
 
 > **專案名稱**：`Stage2Film`  
-> **版本基線**：`PRD v1.0.0`（`M0-A Architecture Freeze`，Tag `m0-a-architecture-freeze-v1.0.0`，採 `M0-A` ➔ `M0-P0` ➔ `M0-B` ➔ `M1` 凍結流程；目前嚴格維持零產品程式碼與零 GPU 實測，待 `M0-P0` 技術可行性驗證）  
+> **版本基線**：`PRD v1.0.0`（`M0-A Architecture Freeze` `m0-a-architecture-freeze-v1.0.0` ＋ **`M0-B Capability Freeze` `m0-b-capability-freeze-v1.0.0`**；已完成 `M0-P0` 本機 Blender 與 `COLAB_T4_STANDARD` `Wan2.1-VACE-1.3B + CausVid` 3/3 實機驗證，正式解鎖 `M1` 產品碼開發）  
 > **作者代號**：`etrnya`（嚴禁填入真實本名）  
 > **授權**：`Apache 2.0`（外部引擎與模型授權邊界見 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)）
 
